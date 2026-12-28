@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Flow Board</title>
+<title>Flow Board</title>
+<title>Flow Board</title>
 
 <style>
 
@@ -508,10 +510,13 @@ h1{
     line-height:1.5;
 }
 .rss-add-form{
-    display:grid;
+    display:none;
     grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;
     gap:8px;
     margin-bottom:14px;
+}
+.edit-mode .rss-add-form{
+    display:grid;
 }
 .rss-add-form input{
     min-width:0;
@@ -555,6 +560,8 @@ h1{
 .rss-feed-latest:hover{text-decoration:underline;}
 .rss-feed-meta{margin-top:5px;color:#9a9188;font-size:.72rem;}
 .rss-feed-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:9px;}
+.rss-remove-action{display:none;}
+.edit-mode .rss-remove-action{display:inline-block;}
 .rss-action.secondary{background:#a3b18a;}
 .rss-action.danger{background:#f4eeea;color:#9b6d5c;}
 .rss-empty{padding:14px 8px;text-align:center;color:#9a9188;font-size:.84rem;}
@@ -568,7 +575,554 @@ h1{
 }
 
 </style>
-<script type="text/javascript" nonce="ge4VcGv9xq_kkE4oI8NgOGGn" src="//local.adguard.org?ts=F0I5ItOtsgsR2OzV&amp;type=content-script&amp;cst=9JOYevqJX0B-MBuTY9wvZA&amp;dmn=chatgpt.com&amp;url=https%3A%2F%2Fchatgpt.com%2Fbackend-api%2Festuary%2Fcontent%3Fid%3Dfile_00000000c12c91faa1e9c47848871b56%26fn%3DFlow_Board_%25E6%25BC%25AB%25E7%2594%25BB%25E6%259B%25B4%25E6%2596%25B0%25E3%2583%2581%25E3%2582%25A7%25E3%2583%2583%25E3%2582%25AF%25E8%25BF%25BD%25E5%258A%25A0%25E7%2589%2588.html%26cd%3Dattachment%26ts%3D499564%26p%3Dfs%26cid%3D1%26sig%3D332a56f146c384fc354dd1ef1937dde24b138e7e627227264bfad3e5ed3710ce%26v%3D0&amp;app=com.android.chrome&amp;css=2&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1&amp;stealth=1&amp;st-dnt"></script><script type="text/javascript" nonce="ge4VcGv9xq_kkE4oI8NgOGGn" src="//local.adguard.org?ts=F0I5ItOtsgsR2OzV&amp;ust=AWNoYXRncHQuY29tABKfApFxlZX4gctrsfQQQKM.4OlqcRvlUXDCnYoXgDdqYA&amp;type=user-script"></script></head>
+<script type="text/javascript" nonce="ge4VcGv9xq_kkE4oI8NgOGGn" src="//local.adguard.org?ts=F0I5ItOtsgsR2OzV&amp;type=content-script&amp;cst=9JOYevqJX0B-MBuTY9wvZA&amp;dmn=chatgpt.com&amp;url=https%3A%2F%2Fchatgpt.com%2Fbackend-api%2Festuary%2Fcontent%3Fid%3Dfile_00000000329c9211b15b98052195a646%26fn%3DFlow_Board_RSS%25E5%2585%25A5%25E5%258A%259B%25E3%2582%2592%25E7%25A7%25BB%25E5%258B%2595%25E3%2583%25A2%25E3%2583%25BC%25E3%2583%2589%25E6%2599%2582%25E3%2581%25AE%25E3%2581%25BF%25E8%25A1%25A8%25E7%25A4%25BA.html%26cd%3Dattachment%26ts%3D499565%26p%3Dfs%26cid%3D1%26sig%3D0f28f73acfbe4798251159d73d184e5cd88ca0ff4c086bd576111a54b3b34209%26v%3D0&amp;app=com.android.chrome&amp;css=2&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1&amp;stealth=1&amp;st-dnt"></script><script type="text/javascript" nonce="ge4VcGv9xq_kkE4oI8NgOGGn" src="//local.adguard.org?ts=F0I5ItOtsgsR2OzV&amp;ust=AWNoYXRncHQuY29tABKfApFxlZX4gctrsfQQQKM.4OlqcRvlUXDCnYoXgDdqYA&amp;type=user-script"></script></head>
+
+<body>
+
+<h1>FLOW BOARD</h1>
+
+<div class="top-bar">
+
+    <button
+        class="top-btn reset-btn"
+        onclick="clearAllDone()">
+        毎週分をリセット
+    </button>
+
+    <button
+        id="editBtn"
+        class="top-btn"
+        onclick="toggleEditMode()">
+        移動モード: オフ
+    </button>
+
+</div>
+
+
+<!-- ===== メイン ===== -->
+
+<div class="board">
+
+    <div class="card">
+
+        <h2 class="inbox-title">
+            Inbox
+        </h2>
+
+
+
+        <div class="input-row">
+
+            <input
+                id="input1"
+                placeholder="思いつきを追加">
+
+            <button
+                class="post-btn"
+                onclick="addTask('list1','input1')">
+                ＋
+            </button>
+
+        </div>
+
+        <div
+            class="task-list"
+            id="list1">
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2 class="routine-title">
+            Routine
+        </h2>
+
+<div class="progress">
+    <div class="progress-text">
+        <span class="progress-count">0 / 0 完了</span>
+        <span class="progress-percent">0%</span>
+    </div>
+    <div class="progress-bar">
+        <div class="progress-fill"></div>
+    </div>
+</div>
+
+        <div
+            class="task-list"
+            id="list2">
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2 class="review-title">
+            Review
+        </h2>
+
+
+
+        <div
+            class="task-list"
+            id="list3">
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2 class="sandbox-title">
+            Sandbox
+        </h2>
+
+
+
+        <div class="input-row">
+
+            <input
+                id="input4"
+                placeholder="アイデア・メモ">
+
+            <button
+                class="post-btn sandbox-btn"
+                onclick="addTask('list4','input4')">
+                ＋
+            </button>
+
+        </div>
+
+        <div
+            class="task-list"
+            id="list4">
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ===== 漫画の更新チェック ===== -->
+<section class="rss-card" aria-labelledby="rssTitle">
+    <h2 id="rssTitle">漫画の更新チェック</h2>
+    <p class="rss-note">RSS対応作品の更新を確認します。作品の追加・登録内容の削除は移動モード中に行えます。更新情報はこのブラウザ内に保存されます。</p>
+    <form class="rss-add-form" id="rssAddForm">
+        <input id="rssFeedName" type="text" placeholder="作品名（例：作品A）" aria-label="作品名">
+        <input id="rssFeedUrl" type="url" placeholder="RSS URL（他の作品を追加する場合）" aria-label="RSS URL" required>
+        <button type="submit">作品を追加</button>
+    </form>
+    <div class="rss-toolbar">
+        <span class="rss-status-line" id="rssStatusLine">登録した作品はここに表示されます。</span>
+        <button type="button" class="rss-action secondary" id="rssRefreshButton">更新を確認</button>
+    </div>
+    <div class="rss-feed-list" id="rssFeedList">
+        <div class="rss-empty">まだ作品が登録されていません。</div>
+    </div>
+</section>
+
+<script>
+
+let draggedTask = null;
+let editMode = false;
+
+
+/* ===== 達成率 ===== */
+
+function updateProgress(){
+
+    const card = document.querySelector(".routine-title")?.closest(".card");
+
+    if(!card) return;
+
+    const list = card.querySelector(".task-list");
+    const count = card.querySelector(".progress-count");
+    const percent = card.querySelector(".progress-percent");
+    const fill = card.querySelector(".progress-fill");
+
+    if(!list || !count || !percent || !fill)
+        return;
+
+    const tasks = list.querySelectorAll(".task");
+    const total = tasks.length;
+    const done = list.querySelectorAll(".task.done").length;
+
+    const rate =
+        total === 0
+        ? 0
+        : Math.round((done / total) * 100);
+
+    count.textContent = `${done} / ${total} 完了`;
+    percent.textContent = `${rate}%`;
+    fill.style.width = `${rate}%`;
+}
+
+
+/* ===== 保存 ===== */
+
+function saveData(){
+
+    const data = {};
+
+    document
+    .querySelectorAll(".task-list")
+    .forEach(list=>{
+
+        data[list.id] = [];
+
+        list
+        .querySelectorAll(".task")
+        .forEach(task=>{
+
+            data[list.id].push({
+
+                text:
+                    task.querySelector("span")
+                    .textContent,
+
+                done:
+                    task.classList
+                    .contains("done"),
+
+                important:
+                    task.classList
+                    .contains("important")
+            });
+        });
+    });
+
+    localStorage.setItem(
+        "flowBoardData",
+        JSON.stringify(data)
+    );
+
+    updateProgress();
+}
+
+/* ===== 読み込み ===== */
+
+function loadData(){
+
+    const data =
+        JSON.parse(
+            localStorage.getItem(
+                "flowBoardData"
+            )
+        );
+
+    if(!data){
+        updateProgress();
+        return;
+    }
+
+    Object.keys(data)
+    .forEach(listId=>{
+
+        data[listId]
+        .forEach(item=>{
+
+            const task =
+                createTask(item.text);
+
+            if(item.done){
+
+                task.classList
+                    .add("done");
+
+                task
+                .querySelector(".check-btn")
+                .textContent = "✓";
+            }
+
+            if(item.important){
+
+                task.classList
+                    .add("important");
+            }
+
+            document
+            .getElementById(listId)
+            .appendChild(task);
+        });
+    });
+
+    updateProgress();
+}
+
+/* ===== 編集モード ===== */
+
+function toggleEditMode(){
+
+    editMode = !editMode;
+
+    const btn =
+        document.getElementById("editBtn");
+
+    if(editMode){
+
+        btn.textContent =
+            "移動モード: オン";
+
+        btn.classList
+            .add("edit-on");
+
+        document.body
+            .classList
+            .add("edit-mode");
+
+    }else{
+
+        btn.textContent =
+            "移動モード: オフ";
+
+        btn.classList
+            .remove("edit-on");
+
+        document.body
+            .classList
+            .remove("edit-mode");
+    }
+
+    document
+    .querySelectorAll(".task")
+    .forEach(task=>{
+
+        task.draggable = editMode;
+
+        if(editMode){
+
+            task.classList
+                .add("editable");
+
+        }else{
+
+            task.classList
+                .remove("editable");
+        }
+    });
+}
+
+/* ===== 追加 ===== */
+
+function addTask(listId,inputId){
+
+    const input =
+        document.getElementById(inputId);
+
+    if(input.value.trim()==="")
+        return;
+
+    const task =
+        createTask(input.value);
+
+    document
+    .getElementById(listId)
+    .prepend(task);
+
+    input.value = "";
+
+    saveData();
+}
+
+/* ===== 作成 ===== */
+
+function createTask(text){
+
+    const task =
+        document.createElement("div");
+
+    task.className = "task";
+
+    task.draggable = editMode;
+
+    if(editMode){
+
+        task.classList
+            .add("editable");
+    }
+
+    const check =
+        document.createElement("button");
+
+    check.className = "check-btn";
+
+    check.onclick = ()=>{
+
+        task.classList.toggle("done");
+
+        if(
+            task.classList
+            .contains("done")
+        ){
+
+            check.textContent = "✓";
+
+        }else{
+
+            check.textContent = "";
+        }
+
+        saveData();
+    };
+
+    const star =
+        document.createElement("button");
+
+    star.className = "star-btn";
+
+    star.textContent = "重要";
+
+    star.onclick = ()=>{
+
+        task.classList
+            .toggle("important");
+
+        saveData();
+    };
+
+    const span =
+        document.createElement("span");
+
+    span.textContent = text;
+
+    const del =
+        document.createElement("button");
+
+    del.className = "delete-btn";
+
+    del.textContent = "×";
+
+    del.onclick = ()=>{
+
+        task.remove();
+
+        saveData();
+    };
+
+    task.appendChild(check);
+    task.appendChild(star);
+    task.appendChild(span);
+    task.appendChild(del);
+
+    task.addEventListener(
+        "dragstart",
+        ()=>{
+
+        if(!editMode)
+            return;
+
+        draggedTask = task;
+
+        setTimeout(()=>{
+
+            task.classList
+                .add("dragging");
+
+        },0);
+    });
+
+    task.addEventListener(
+        "dragend",
+        ()=>{
+
+        task.classList
+            .remove("dragging");
+
+        draggedTask = null;
+    });
+
+    return task;
+}
+
+/* ===== 並び替え ===== */
+
+document
+.querySelectorAll(".task-list")
+.forEach(list=>{
+
+    list.addEventListener(
+        "dragover",
+        (e)=>{
+
+        if(!editMode)
+            return;
+
+        e.preventDefault();
+
+        const afterElement =
+            getDragAfterElement(
+                list,
+                e.clientY
+            );
+
+        if(afterElement == null){
+
+            list.appendChild(
+                draggedTask
+            );
+
+        }else{
+
+            list.insertBefore(
+                draggedTask,
+                afterElement
+            );
+        }
+    });
+
+    list.addEventListener(
+        "drop",
+        ()=>{
+
+        saveData();
+    });
+});
+
+/* ===== 挿入位置 ===== */
+
+function getDragAfterElement(
+    container,
+    y
+){
+
+    const draggableElements =
+        [...container.querySelectorAll(
+            ".task:not(.dragging)"
+        )];
+
+    return draggableElements.reduce(
+        (closest, child)=>{
+
+        const box =
+            child.getBoundingClientRect();
+
+        const offset =
+            y - box.top - box.height / 2;
+
+        if(
+            offset < 0 &&
+            offset > closest.offset
+        ){
+
+            return {
+                offset: offset,
+                element: child
+            };
+
+        }else{
+
+            return closest;
+        }
+
+    },{
+        offset:
+            Number.NEGATIVE_INFINITY
+    }).element;
+}
+
+/* ===== リセット ===== */
+
+function clearAllDone(){
+
+    ["list2","list3"]><script type="text/javascript" nonce="ge4VcGv9xq_kkE4oI8NgOGGn" src="//local.adguard.org?ts=F0I5ItOtsgsR2OzV&amp;ust=AWNoYXRncHQuY29tABKfApFxlZX4gctrsfQQQKM.4OlqcRvlUXDCnYoXgDdqYA&amp;type=user-script"></script></head>
 
 <body>
 
